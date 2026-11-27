@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#121214" />
+  <title>HIFY Trading Hub</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #121214;
+      --surface: #18181b;
+      --surface-hover: #222226;
+      --border: #27272a;
+      --gold: #c8a951;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --green: #10b981;
+      --red: #f43f5e;
+      --amber: #ea580c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 36px;
+      display: flex;
+      justify-content: center;
+    }
+    .container { width: 100%; max-width: 520px; }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge-logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      border: 1.5px solid var(--gold);
+      display: grid; place-items: center;
+      color: var(--gold); font-weight: 700; font-size: 18px;
+      background: rgba(200, 169, 81, 0.08);
+    }
+    .title { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+    .subtitle { font-size: 12px; color: var(--muted); }
+    .refresh-btn {
+      min-height: 44px; padding: 0 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--gold); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .cards { display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      display: block; text-decoration: none; color: inherit;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .card:hover, .card:active { border-color: var(--gold); background: var(--surface-hover); }
+    .card.disabled { opacity: 0.6; pointer-events: none; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .card-title { font-size: 17px; font-weight: 600; }
+    .pill {
+      font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); color: var(--muted);
+    }
+    .pill.online { color: var(--green); border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.1); }
+    .pill.offline { color: var(--red); border-color: rgba(244, 63, 94, 0.35); background: rgba(244, 63, 94, 0.1); }
+    .pill.soon { color: var(--gold); border-color: rgba(200, 169, 81, 0.35); background: rgba(200, 169, 81, 0.08); }
+    .card-desc { font-size: 13px; color: var(--muted); line-height: 1.45; margin-bottom: 12px; }
+    .card-meta { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--gold); }
+    .footer { margin-top: 24px; font-size: 12px; color: var(--muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="badge-logo">H</div>
+        <div>
+          <div class="title">HIFY Trading Hub</div>
+          <div class="subtitle" id="mode-label">Checking connection...</div>
+        </div>
+      </div>
+      <button class="refresh-btn" onclick="refreshHealth()">Refresh</button>
+    </header>
+
+    <section class="cards">
+      <a class="card" id="link-options" href="#">
+        <div class="card-top">
+          <span class="card-title">Option Selling (F&amp;O Wheel)</span>
+          <span class="pill" id="status-options">Checking...</span>
+        </div>
+        <p class="card-desc">Zerodha Kite ATO/GTT staging, Decay Lock, Aukaat tier &amp; Paper Lab.</p>
+        <div class="card-meta" id="meta-options">UI :3011 • API :8000</div>
+      </a>
+
+      <a class="card" id="link-us" href="#">
+        <div class="card-top">
+          <span class="card-title">US Stocks Journal</span>
+          <span class="pill" id="status-us">Checking...</span>
+        </div>
+        <p class="card-desc">INDmoney US equities, fractional shares, Buy/Sell GTT &amp; USD/INR P&amp;L.</p>
+        <div class="card-meta" id="meta-us">App :3010</div>
+      </a>
+
+      <div class="card disabled" id="link-swing">
+        <div class="card-top">
+          <span class="card-title">Indian Swing Trading</span>
+          <span class="pill soon">Planned</span>
+        </div>
+        <p class="card-desc">Multi-account Indian equity swing journal &amp; GTT sizing (Stage 3).</p>
+        <div class="card-meta">Reserved :3020</div>
+      </div>
+    </section>
+
+    <p class="footer">HIFY Gold • Local &amp; Tailscale Private Network</p>
+  </main>
+
+  <script>
+    const isHttps = window.location.protocol === "https:";
+    const host = window.location.hostname || "127.0.0.1";
+    document.getElementById("mode-label").textContent = isHttps
+      ? "Tailscale HTTPS • " + host
+      : "Local Mode • " + host;
+
+    const optionsUrl = isHttps ? `https://${host}:8443` : `http://${host}:3011`;
+    const usUrl = isHttps ? `https://${host}:8444` : `http://${host}:3010`;
+    document.getElementById("link-options").href = optionsUrl;
+    document.getElementById("link-us").href = usUrl;
+
+    function setPill(id, online, label) {
+      const el = document.getElementById(id);
+      el.className = "pill " + (online ? "online" : "offline");
+      el.textContent = label || (online ? "Online" : "Offline");
+    }
+
+    async function refreshHealth() {
+      try {
+        const res = await fetch("/api/health", { cache: "no-store" });
+        const data = await res.json();
+        const optOk = data.optionsUi && data.optionsApi;
+        setPill("status-options", optOk, optOk ? "Online" : (data.optionsUi ? "API Off" : "Offline"));
+        setPill("status-us", data.usStocks, data.usStocks ? "Online" : "Offline");
+      } catch {
+        setPill("status-options", false, "Error");
+        setPill("status-us", false, "Error");
+      }
+    }
+    refreshHealth();
+  </script>
+</body>
+</html>

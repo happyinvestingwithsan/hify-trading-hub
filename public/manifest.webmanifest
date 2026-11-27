@@ -1,0 +1,17 @@
+{
+  "name": "HIFY Trading Hub",
+  "short_name": "HIFY Hub",
+  "description": "Unified mobile launcher for HIFY Option Selling, US Stocks, and Indian Swing",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#121214",
+  "theme_color": "#121214",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
